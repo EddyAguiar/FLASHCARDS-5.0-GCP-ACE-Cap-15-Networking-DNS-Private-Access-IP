@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>ACE • Capítulo 15 - DNS, LB, Private Access & IP | Flashcards</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+      background: #f2f5f9;
+      padding: 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .app-container {
+      max-width: 820px;
+      width: 100%;
+      background: white;
+      border-radius: 36px;
+      box-shadow: 0 12px 40px rgba(0,20,50,0.12);
+      padding: 20px 18px 30px;
+      transition: all 0.2s;
+    }
+    h1 {
+      font-size: 1.9rem;
+      font-weight: 600;
+      color: #0b2b4a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 2px solid #e8edf5;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+    h1 small {
+      font-size: 1rem;
+      font-weight: 400;
+      color: #3a6a8b;
+      margin-left: auto;
+      background: #eef4fc;
+      padding: 4px 14px;
+      border-radius: 30px;
+    }
+    .badge-gcp {
+      background: #1a73e8;
+      color: white;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 30px;
+      letter-spacing: 0.3px;
+    }
+    .lang-toggle {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .lang-btn {
+      background: #eef2f7;
+      border: none;
+      padding: 6px 18px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #1a3a5a;
+      cursor: pointer;
+      transition: 0.15s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    }
+    .lang-btn.active {
+      background: #1a73e8;
+      color: white;
+      box-shadow: 0 4px 8px rgba(26,115,232,0.25);
+    }
+    .card-container {
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 16px 14px 20px;
+      box-shadow: inset 0 1px 4px rgba(0,0,0,0.02);
+    }
+    .flashcard {
+      background: #fafcff;
+      border-radius: 28px;
+      padding: 28px 18px 30px;
+      box-shadow: 0 6px 18px rgba(0, 20, 40, 0.06);
+      border: 1px solid #eef3fa;
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      transition: 0.2s;
+    }
+    .card-question {
+      font-size: 1.4rem;
+      font-weight: 500;
+      color: #0d2f4a;
+      line-height: 1.5;
+      margin-bottom: 20px;
+      word-break: break-word;
+    }
+    .card-answer {
+      font-size: 1.1rem;
+      color: #1b3b5a;
+      background: #e8f0fe;
+      padding: 18px 16px;
+      border-radius: 20px;
+      border-left: 5px solid #1a73e8;
+      line-height: 1.6;
+      margin: 12px 0 8px;
+      word-break: break-word;
+    }
+    .card-tip {
+      background: #f1f7fe;
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin: 12px 0 6px;
+      font-size: 0.95rem;
+      border: 1px dashed #8bb3e0;
+      color: #10436b;
+    }
+    .card-tip strong {
+      color: #0b2b4a;
+    }
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      gap: 10px;
+    }
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: white;
+      border: 1px solid #d4deec;
+      padding: 10px 22px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #1d3d5e;
+      cursor: pointer;
+      transition: all 0.12s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #c8d6e8;
+    }
+    .btn-outline:hover {
+      background: #e3ebf6;
+    }
+    .counter {
+      font-size: 0.95rem;
+      color: #3a5b78;
+      background: #f0f4fa;
+      padding: 6px 18px;
+      border-radius: 40px;
+      font-weight: 500;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #dde6f0;
+      border-radius: 10px;
+      margin: 16px 0 10px;
+    }
+    .progress-fill {
+      height: 6px;
+      background: #1a73e8;
+      border-radius: 10px;
+      width: 0%;
+      transition: width 0.2s;
+    }
+    .gcloud-tip {
+      background: #e5edf9;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin: 12px 0 4px;
+      font-family: 'SF Mono', 'Cascadia Code', monospace;
+      font-size: 0.9rem;
+      border-left: 3px solid #0b5e9e;
+      color: #003b6a;
+      word-break: break-word;
+    }
+    @media (max-width: 550px) {
+      .app-container { padding: 12px; }
+      h1 { font-size: 1.5rem; }
+      .card-question { font-size: 1.2rem; }
+      .btn { padding: 8px 14px; font-size: 0.9rem; }
+      .lang-btn { padding: 4px 12px; font-size: 0.8rem; }
+    }
+    .badge-icon {
+      background: #d2e3fc;
+      border-radius: 40px;
+      padding: 2px 14px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #0f3b66;
+    }
+    footer {
+      margin-top: 36px;
+      text-align: center;
+      color: #5b6f82;
+      font-size: 0.9rem;
+      padding: 12px 0 8px;
+      border-top: 1px solid #dde6f0;
+      width: 100%;
+      max-width: 820px;
+    }
+    footer a {
+      color: #1a5f9e;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .copyright {
+      color: #4f6a84;
+    }
+    .real-world-example {
+      background: #e8f3e8;
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin: 12px 0 6px;
+      border-left: 4px solid #1e8e3e;
+      font-size: 0.95rem;
+      color: #14522b;
+    }
+    .real-world-example strong {
+      color: #0a3d1a;
+    }
+    .score-section {
+      background: #f0f7ff;
+      border-radius: 24px;
+      padding: 18px 20px;
+      margin-top: 24px;
+      border: 2px solid #cfe2f8;
+      display: none;
+    }
+    .score-section.visible {
+      display: block;
+    }
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .score-number {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #1a73e8;
+    }
+    .score-label {
+      font-weight: 600;
+      color: #0b2b4a;
+    }
+    .study-tips {
+      background: #fafcff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      border: 1px solid #dce6f2;
+      margin-top: 10px;
+    }
+    .study-tips h4 {
+      color: #0b2b4a;
+      margin-bottom: 8px;
+      font-size: 1rem;
+    }
+    .study-tips ul {
+      list-style: none;
+      padding: 0;
+    }
+    .study-tips li {
+      padding: 4px 0;
+      font-size: 0.95rem;
+      color: #1f4970;
+      border-bottom: 1px solid #edf3fa;
+    }
+    .study-tips li:last-child {
+      border-bottom: none;
+    }
+    .study-tips li::before {
+      content: "📌 ";
+      font-weight: 600;
+    }
+    .reset-score-btn {
+      background: #e8f0fe;
+      border: 1px solid #b8cfe8;
+      padding: 6px 18px;
+      border-radius: 40px;
+      font-weight: 500;
+      cursor: pointer;
+      color: #1a4d7a;
+    }
+    .reset-score-btn:hover {
+      background: #d4e2f8;
+    }
+    #extraNote {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: #1f4970;
+      background: #e3edfa;
+      padding: 6px 14px;
+      border-radius: 30px;
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <header style="display:flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 6px;">
+    <h1 style="border: none; padding-bottom: 4px; margin-bottom: 2px;">
+      <span>🌐 ACE • Capítulo 15</span>
+      <span class="badge-gcp">DNS, LB & IP</span>
+    </h1>
+    <div style="display: flex; gap: 6px; align-items: center;">
+      <span class="badge-icon">Networking</span>
+    </div>
+  </header>
+
+  <div class="lang-toggle">
+    <button class="lang-btn active" data-lang="pt" id="langPt">🇧🇷 Português</button>
+    <button class="lang-btn" data-lang="en" id="langEn">🇺🇸 English</button>
+  </div>
+
+  <div class="card-container">
+    <div class="flashcard" id="flashcard">
+      <div class="card-question" id="questionText">Carregando questão...</div>
+      <div class="card-answer" id="answerText" style="display: none;"></div>
+      <div id="extraContent"></div>
+      <div class="action-row">
+        <div class="btn-group">
+          <button class="btn btn-outline" id="showAnswerBtn">🔍 Ver Resposta</button>
+          <button class="btn btn-outline" id="nextBtn">▶ Próximo</button>
+          <button class="btn btn-outline" id="prevBtn">◀ Anterior</button>
+        </div>
+        <span class="counter" id="counter">1 / 20</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:5%"></div></div>
+    </div>
+
+    <!-- área de dicas e comandos gcloud -->
+    <div style="margin-top: 20px; background: #f6faff; border-radius: 24px; padding: 14px 16px; border: 1px solid #e4edf8;">
+      <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 8px;">
+        <span style="font-weight: 600; color: #0c2f4a;">💡 Dica ACE</span>
+        <span style="background: #dae6f7; padding: 2px 14px; border-radius: 40px; font-size: 0.75rem; font-weight: 600;">gcloud CLI</span>
+        <span style="margin-left: auto; font-size: 0.8rem; color: #3a5b78;">Acertos: <span id="scoreDisplay">0</span>/<span id="totalCards">20</span></span>
+      </div>
+      <div id="gcloudTip" class="gcloud-tip">
+        <code>gcloud dns managed-zones create</code> — comando para criar zonas DNS.
+      </div>
+      <div id="extraNote">
+        📋 <strong>Dica para quem não tem experiência com outras nuvens:</strong> No GCP, o Cloud DNS pode ser público ou privado. Use zonas privadas para resolver nomes internos (ex: databases.internal) sem expor à internet.
+      </div>
+    </div>
+
+    <!-- Seção de Pontuação e Dicas de Estudo -->
+    <div class="score-section" id="scoreSection">
+      <div class="score-row">
+        <div>
+          <span class="score-label">✅ Pontuação total</span>
+          <span class="score-number" id="finalScore">0</span>
+          <span style="font-size:1.1rem; color:#0b2b4a;"> / <span id="finalTotal">20</span></span>
+        </div>
+        <button class="reset-score-btn" id="resetScoreBtn">🔄 Reiniciar</button>
+      </div>
+      <div class="study-tips">
+        <h4>📚 Módulos para revisar com base nos seus acertos:</h4>
+        <ul id="studyTipsList">
+          <li>Responda todas as perguntas para ver as recomendações.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <footer style="text-align:center;margin-top:40px;color:#777;">
+    Inglês Profissional • Preparação para Exames • Cambridge • IELTS • TOEFL • Duolingo English Test (DET)<br>
+    <span class="copyright">© English VClass • Edson D'Aguiar</span>
+    • Contato para Aulas: <a href="https://wa.me/5541991725009" target="_blank">• VClass English •</a>
+  </footer>
+</div>
+
+<script>
+  (function() {
+    // ----- FLASHCARDS - CAPÍTULO 15: DNS, LB, Private Access & IP -----
+    const flashcards = [
+      {
+        id: 1,
+        module: "Cloud DNS - Conceitos",
+        pt: {
+          pergunta: "O que é o Cloud DNS no Google Cloud?",
+          resposta: "Um serviço gerenciado de DNS que oferece zonas públicas e privadas para resolver nomes de domínio para IPs.",
+          dica: "Zonas públicas são acessíveis via internet; zonas privadas apenas para recursos dentro da VPC.",
+          exemplo: "Uma empresa usa Cloud DNS com zona pública para o site example.com e zona privada para serviços internos como database.internal."
+        },
+        en: {
+          pergunta: "What is Cloud DNS in Google Cloud?",
+          resposta: "A managed DNS service that offers public and private zones to resolve domain names to IPs.",
+          dica: "Public zones are internet-accessible; private zones only for resources within the VPC.",
+          exemplo: "A company uses Cloud DNS with a public zone for example.com and a private zone for internal services like database.internal."
+        },
+        gcloud: "gcloud dns managed-zones create my-zone --dns-name=example.com --description='Public zone'"
+      },
+      {
+        id: 2,
+        module: "Cloud DNS - Tipos de Registro",
+        pt: {
+          pergunta: "Quais são os principais tipos de registros DNS no Cloud DNS?",
+          resposta: "A (IPv4), AAAA (IPv6), CNAME (alias), NS (name servers), SOA (start of authority), MX (mail exchange), TXT (text).",
+          dica: "A e AAAA mapeiam nomes para IPs; CNAME cria aliases.",
+          exemplo: "Um administrador cria um registro A para www.example.com apontando para 35.xxx.xxx.xxx e um CNAME para api.example.com apontando para www."
+        },
+        en: {
+          pergunta: "What are the main DNS record types in Cloud DNS?",
+          resposta: "A (IPv4), AAAA (IPv6), CNAME (alias), NS (name servers), SOA (start of authority), MX (mail exchange), TXT (text).",
+          dica: "A and AAAA map names to IPs; CNAME creates aliases.",
+          exemplo: "An admin creates an A record for www.example.com pointing to 35.xxx.xxx.xxx and a CNAME for api.example.com pointing to www."
+        },
+        gcloud: "gcloud dns record-sets create www.example.com. --type=A --ttl=300 --rrdatas=35.xxx.xxx.xxx --zone=my-zone"
+      },
+      {
+        id: 3,
+        module: "Cloud DNS - TTL",
+        pt: {
+          pergunta: "O que é TTL (Time to Live) em registros DNS?",
+          resposta: "O tempo (em segundos) que um registrador DNS pode armazenar em cache antes de consultar novamente. Valores menores reduzem latência de mudanças.",
+          dica: "TTL alto reduz consultas; TTL baixo permite mudanças mais rápidas.",
+          exemplo: "Uma empresa define TTL=60 durante uma migração para que as mudanças de IP sejam propagadas rapidamente, e depois aumenta para 300 após a migração."
+        },
+        en: {
+          pergunta: "What is TTL (Time to Live) in DNS records?",
+          resposta: "The time (in seconds) a DNS resolver can cache before querying again. Lower values reduce change latency.",
+          dica: "High TTL reduces queries; low TTL allows faster changes.",
+          exemplo: "A company sets TTL=60 during a migration so IP changes propagate quickly, then increases to 300 after migration."
+        },
+        gcloud: "gcloud dns record-sets update www.example.com. --ttl=60 --zone=my-zone"
+      },
+      {
+        id: 4,
+        module: "Cloud DNS - Zonas Privadas",
+        pt: {
+          pergunta: "Como criar uma zona DNS privada no Cloud DNS?",
+          resposta: "Definindo `--visibility=private` e associando a uma ou mais VPCs. As resoluções só funcionam dentro dessas redes.",
+          dica: "Útil para nomes internos que não devem ser expostos publicamente.",
+          exemplo: "Uma empresa cria uma zona privada 'internal.company.com' associada à VPC de produção para resolver nomes de bancos de dados internos."
+        },
+        en: {
+          pergunta: "How to create a private DNS zone in Cloud DNS?",
+          resposta: "Set `--visibility=private` and associate it with one or more VPCs. Resolutions only work within those networks.",
+          dica: "Useful for internal names that should not be exposed publicly.",
+          exemplo: "A company creates a private zone 'internal.company.com' associated with the production VPC to resolve internal database names."
+        },
+        gcloud: "gcloud dns managed-zones create internal-zone --dns-name=internal.company.com --visibility=private --networks=my-vpc"
+      },
+      {
+        id: 5,
+        module: "Load Balancers - Tipos",
+        pt: {
+          pergunta: "Quais são os tipos de load balancers no Google Cloud?",
+          resposta: "Global: HTTP(S), SSL Proxy, TCP Proxy. Regionais: External HTTP(S), Internal HTTP(S), Internal TCP/UDP, External TCP/UDP.",
+          dica: "Global para aplicações distribuídas; regional para workloads em uma única região.",
+          exemplo: "Uma empresa com usuários globais usa Global HTTP(S) LB para distribuir tráfego entre regiões, enquanto um serviço interno usa Internal TCP/UDP LB."
+        },
+        en: {
+          pergunta: "What are the types of load balancers in Google Cloud?",
+          resposta: "Global: HTTP(S), SSL Proxy, TCP Proxy. Regional: External HTTP(S), Internal HTTP(S), Internal TCP/UDP, External TCP/UDP.",
+          dica: "Global for distributed applications; regional for single-region workloads.",
+          exemplo: "A company with global users uses Global HTTP(S) LB to distribute traffic across regions, while an internal service uses Internal TCP/UDP LB."
+        },
+        gcloud: "gcloud compute forwarding-rules create my-lb --region=us-east1 --ip-protocol=TCP --ports=80 --target-pool=my-pool"
+      },
+      {
+        id: 6,
+        module: "HTTP(S) Load Balancer",
+        pt: {
+          pergunta: "O que é o HTTP(S) Load Balancer e quando usar?",
+          resposta: "Load balancer global para tráfego HTTP/HTTPS, com suporte a WAF (Cloud Armor), CDN e balanceamento baseado em URL. Ideal para aplicações web.",
+          dica: "Pode usar URL maps para rotear baseado em caminho (ex: /api para backend A, /static para backend B).",
+          exemplo: "Uma plataforma de e-commerce usa HTTP(S) LB com Cloud CDN para cachear imagens e um URL map para rotear /api para microsserviços."
+        },
+        en: {
+          pergunta: "What is the HTTP(S) Load Balancer and when to use it?",
+          resposta: "Global load balancer for HTTP/HTTPS traffic, with WAF (Cloud Armor), CDN, and URL-based routing. Ideal for web applications.",
+          dica: "Can use URL maps to route based on path (e.g., /api to backend A, /static to backend B).",
+          exemplo: "An e-commerce platform uses HTTP(S) LB with Cloud CDN to cache images and a URL map to route /api to microservices."
+        },
+        gcloud: "gcloud compute url-maps create web-map --default-service=my-backend"
+      },
+      {
+        id: 7,
+        module: "Load Balancer - SSL Proxy",
+        pt: {
+          pergunta: "Quando usar o SSL Proxy Load Balancer?",
+          resposta: "Para tráfego TCP/SSL não-HTTP, como WebSockets seguros (wss://) ou protocolos personalizados. Termina SSL no balanceador.",
+          dica: "Suporta apenas Premium Tier e é global.",
+          exemplo: "Uma plataforma de mensageria usa SSL Proxy para terminar conexões WebSocket seguras (wss://) e distribuir para backends em várias regiões."
+        },
+        en: {
+          pergunta: "When to use SSL Proxy Load Balancer?",
+          resposta: "For non-HTTP TCP/SSL traffic, like secure WebSockets (wss://) or custom protocols. Terminates SSL at the balancer.",
+          dica: "Supports only Premium Tier and is global.",
+          exemplo: "A messaging platform uses SSL Proxy to terminate secure WebSocket connections (wss://) and distribute to backends across regions."
+        },
+        gcloud: "gcloud compute target-ssl-proxies create my-proxy --backend-service=my-service --ssl-certificates=my-cert"
+      },
+      {
+        id: 8,
+        module: "TCP Proxy Load Balancer",
+        pt: {
+          pergunta: "Quando usar o TCP Proxy Load Balancer?",
+          resposta: "Para tráfego TCP não-criptografado ou TCP com SSL terminado no backend. Distribui tráfego globalmente.",
+          dica: "Diferente do SSL Proxy, não termina SSL.",
+          exemplo: "Uma empresa de jogos usa TCP Proxy para distribuir conexões de jogadores (TCP) para servidores de game em diferentes regiões."
+        },
+        en: {
+          pergunta: "When to use TCP Proxy Load Balancer?",
+          resposta: "For non-encrypted TCP traffic or TCP with SSL terminated at the backend. Distributes traffic globally.",
+          dica: "Unlike SSL Proxy, it does not terminate SSL.",
+          exemplo: "A gaming company uses TCP Proxy to distribute player connections (TCP) to game servers in different regions."
+        },
+        gcloud: "gcloud compute target-tcp-proxies create my-proxy --backend-service=my-service"
+      },
+      {
+        id: 9,
+        module: "Internal Load Balancer",
+        pt: {
+          pergunta: "O que é um Internal Load Balancer no GCP?",
+          resposta: "Load balancer regional que distribui tráfego dentro da VPC, usando IPs privados. Suporta TCP/UDP e HTTP(S) (Premium Tier).",
+          dica: "Ideal para microservices internos e comunicação entre camadas.",
+          exemplo: "Uma empresa usa Internal HTTP(S) LB para balancear requisições entre os microsserviços de backend dentro da VPC, sem expor à internet."
+        },
+        en: {
+          pergunta: "What is an Internal Load Balancer in GCP?",
+          resposta: "Regional load balancer that distributes traffic within the VPC, using private IPs. Supports TCP/UDP and HTTP(S) (Premium Tier).",
+          dica: "Ideal for internal microservices and inter-tier communication.",
+          exemplo: "A company uses Internal HTTP(S) LB to balance requests between backend microservices within the VPC, without exposing to the internet."
+        },
+        gcloud: "gcloud compute forwarding-rules create internal-lb --region=us-east1 --ip-protocol=TCP --ports=80 --target-pool=my-pool --load-balancing-scheme=INTERNAL"
+      },
+      {
+        id: 10,
+        module: "Google Private Access",
+        pt: {
+          pergunta: "O que é Private Google Access e como funciona?",
+          resposta: "Permite que VMs sem IP público acessem APIs e serviços Google (ex: Cloud Storage, BigQuery) através da rede interna da VPC.",
+          dica: "Configurado por sub-rede e é gratuito. Usa o gateway padrão da VPC.",
+          exemplo: "Uma empresa de dados usa Private Google Access para que VMs de processamento (sem IP público) acessem o BigQuery e Cloud Storage para ETL."
+        },
+        en: {
+          pergunta: "What is Private Google Access and how does it work?",
+          resposta: "Allows VMs without public IPs to access Google APIs and services (e.g., Cloud Storage, BigQuery) through the VPC internal network.",
+          dica: "Configured per subnet and is free. Uses the VPC default gateway.",
+          exemplo: "A data company uses Private Google Access so processing VMs (without public IPs) can access BigQuery and Cloud Storage for ETL."
+        },
+        gcloud: "gcloud compute networks subnets update my-subnet --region=us-east1 --enable-private-ip-google-access"
+      },
+      {
+        id: 11,
+        module: "Private Service Access",
+        pt: {
+          pergunta: "O que é Private Service Access no GCP?",
+          resposta: "Permite que recursos dentro da VPC se conectem a serviços gerenciados (ex: Cloud SQL, Memorystore) usando IPs privados, sem IP público.",
+          dica: "Usa VPC Peering com a rede do serviço.",
+          exemplo: "Uma aplicação web se conecta a um Cloud SQL usando Private Service Access, garantindo que o tráfego não saia da rede interna."
+        },
+        en: {
+          pergunta: "What is Private Service Access in GCP?",
+          resposta: "Allows resources within the VPC to connect to managed services (e.g., Cloud SQL, Memorystore) using private IPs, without public IPs.",
+          dica: "Uses VPC Peering with the service network.",
+          exemplo: "A web application connects to Cloud SQL using Private Service Access, ensuring traffic stays within the internal network."
+        },
+        gcloud: "gcloud services vpc-peerings connect --service=servicenetworking.googleapis.com --ranges=my-allocated-range --network=my-vpc"
+      },
+      {
+        id: 12,
+        module: "IP Addressing - Estático vs Efêmero",
+        pt: {
+          pergunta: "Qual a diferença entre IP estático e efêmero no GCP?",
+          resposta: "Estático: reservado e mantido mesmo se a VM for parada. Efêmero: atribuído dinamicamente e liberado quando a VM é parada.",
+          dica: "Use IP estático para serviços que precisam de um endereço fixo (ex: websites).",
+          exemplo: "Um site de e-commerce usa IP estático para o balanceador de carga, garantindo que o IP não mude mesmo durante manutenções."
+        },
+        en: {
+          pergunta: "What is the difference between static and ephemeral IPs in GCP?",
+          resposta: "Static: reserved and kept even if VM is stopped. Ephemeral: dynamically assigned and released when VM is stopped.",
+          dica: "Use static IPs for services that need a fixed address (e.g., websites).",
+          exemplo: "An e-commerce site uses a static IP for the load balancer, ensuring the IP doesn't change even during maintenance."
+        },
+        gcloud: "gcloud compute addresses create my-static-ip --region=us-east1 --network-tier=PREMIUM"
+      },
+      {
+        id: 13,
+        module: "IP Addressing - Expansão CIDR",
+        pt: {
+          pergunta: "Como expandir o CIDR de uma sub-rede no GCP?",
+          resposta: "Usando `gcloud compute networks subnets expand-ip-range` com um novo prefixo menor (ex: /24 para /23). Não é possível reduzir.",
+          dica: "Planeje o CIDR com folga para evitar expansões.",
+          exemplo: "Uma sub-rede com /24 (256 IPs) ficou sem endereços; o administrador expande para /23 (512 IPs) usando expand-ip-range."
+        },
+        en: {
+          pergunta: "How to expand the CIDR of a subnet in GCP?",
+          resposta: "Using `gcloud compute networks subnets expand-ip-range` with a smaller prefix (e.g., /24 to /23). Cannot reduce.",
+          dica: "Plan CIDR with buffer to avoid expansions.",
+          exemplo: "A subnet with /24 (256 IPs) ran out of addresses; the admin expands to /23 (512 IPs) using expand-ip-range."
+        },
+        gcloud: "gcloud compute networks subnets expand-ip-range my-subnet --prefix-length=23"
+      },
+      {
+        id: 14,
+        module: "IP Addressing - Rede Tier",
+        pt: {
+          pergunta: "Qual a diferença entre Premium e Standard Tier no GCP?",
+          resposta: "Premium: tráfego roteado pela rede global da Google (mais rápido, mais caro). Standard: usa a internet pública para algumas rotas (mais barato).",
+          dica: "Premium é recomendado para serviços críticos e globais.",
+          exemplo: "Uma empresa global usa Premium Tier para seu website, garantindo baixa latência, e Standard Tier para backups menos críticos."
+        },
+        en: {
+          pergunta: "What is the difference between Premium and Standard Tier in GCP?",
+          resposta: "Premium: traffic routed through Google's global network (faster, more expensive). Standard: uses public internet for some routes (cheaper).",
+          dica: "Premium is recommended for critical and global services.",
+          exemplo: "A global company uses Premium Tier for its website, ensuring low latency, and Standard Tier for less critical backups."
+        },
+        gcloud: "gcloud compute addresses create my-ip --region=us-east1 --network-tier=PREMIUM"
+      },
+      {
+        id: 15,
+        module: "Load Balancer - Health Checks",
+        pt: {
+          pergunta: "O que são health checks em load balancers?",
+          resposta: "Verificações periódicas (protocolo, porta, intervalo) para determinar se um backend está saudável. Backends com falha são removidos da rotação.",
+          dica: "Configure health checks para garantir alta disponibilidade.",
+          exemplo: "Um balanceador HTTP(S) faz health check a cada 5s na porta 80. Se 2 tentativas consecutivas falham, o backend é removido da rotação."
+        },
+        en: {
+          pergunta: "What are health checks in load balancers?",
+          resposta: "Periodic checks (protocol, port, interval) to determine if a backend is healthy. Failed backends are removed from rotation.",
+          dica: "Configure health checks to ensure high availability.",
+          exemplo: "An HTTP(S) LB performs health checks every 5s on port 80. If 2 consecutive attempts fail, the backend is removed from rotation."
+        },
+        gcloud: "gcloud compute health-checks create http my-health --port=80 --interval=5 --unhealthy-threshold=2"
+      },
+      {
+        id: 16,
+        module: "Load Balancer - Backend Service",
+        pt: {
+          pergunta: "O que é um Backend Service em um load balancer?",
+          resposta: "Define como o tráfego é distribuído para os backends, incluindo protocolo, porta, health checks, afinidade de sessão e timeout.",
+          dica: "Essencial para configurar o balanceamento de carga.",
+          exemplo: "Um serviço de backend HTTP(S) é configurado com afinidade de sessão (cookie) para manter usuários no mesmo servidor durante a sessão."
+        },
+        en: {
+          pergunta: "What is a Backend Service in a load balancer?",
+          resposta: "Defines how traffic is distributed to backends, including protocol, port, health checks, session affinity, and timeout.",
+          dica: "Essential for configuring load balancing.",
+          exemplo: "An HTTP(S) backend service is configured with session affinity (cookie) to keep users on the same server during their session."
+        },
+        gcloud: "gcloud compute backend-services create my-service --protocol=HTTP --health-checks=my-health --session-affinity=CLIENT_IP"
+      },
+      {
+        id: 17,
+        module: "Cloud DNS - DNSSEC",
+        pt: {
+          pergunta: "O que é DNSSEC e como habilitar no Cloud DNS?",
+          resposta: "DNSSEC (DNS Security Extensions) autentica respostas DNS, prevenindo spoofing e cache poisoning. Pode ser habilitado em zonas públicas.",
+          dica: "Aumenta a segurança, mas requer suporte dos resolvers.",
+          exemplo: "Uma empresa de segurança ativa DNSSEC em seu domínio para garantir que os clientes recebam respostas DNS autênticas, não adulteradas."
+        },
+        en: {
+          pergunta: "What is DNSSEC and how to enable it in Cloud DNS?",
+          resposta: "DNSSEC (DNS Security Extensions) authenticates DNS responses, preventing spoofing and cache poisoning. Can be enabled on public zones.",
+          dica: "Increases security but requires resolver support.",
+          exemplo: "A security company enables DNSSEC on its domain to ensure clients receive authentic, non-tampered DNS responses."
+        },
+        gcloud: "gcloud dns managed-zones update my-zone --dnssec-state=on"
+      },
+      {
+        id: 18,
+        module: "Private Service Connect",
+        pt: {
+          pergunta: "O que é Private Service Connect no GCP?",
+          resposta: "Permite conectar-se a serviços gerenciados ou endpoints personalizados via IPs privados, usando um endpoint na VPC.",
+          dica: "Alternativa ao Private Service Access para serviços próprios ou de terceiros.",
+          exemplo: "Uma empresa cria um endpoint Private Service Connect para acessar uma API de um parceiro que está em outra VPC, usando IP privado."
+        },
+        en: {
+          pergunta: "What is Private Service Connect in GCP?",
+          resposta: "Allows connecting to managed services or custom endpoints via private IPs, using an endpoint in the VPC.",
+          dica: "Alternative to Private Service Access for own or third-party services.",
+          exemplo: "A company creates a Private Service Connect endpoint to access a partner's API in another VPC, using a private IP."
+        },
+        gcloud: "gcloud compute addresses create psc-endpoint --region=us-east1 --subnet=my-subnet --address=10.0.0.100"
+      },
+      {
+        id: 19,
+        module: "Serverless VPC Access",
+        pt: {
+          pergunta: "Para que serve o Serverless VPC Access?",
+          resposta: "Permite que serviços serverless (Cloud Run, Cloud Functions, App Engine) acessem recursos na VPC (ex: Cloud SQL, VMs) via IP privado.",
+          dica: "Cria um conector que atua como bridge entre o ambiente serverless e a VPC.",
+          exemplo: "Uma Cloud Function precisa acessar um Cloud SQL; o admin cria um conector Serverless VPC Access para permitir a comunicação privada."
+        },
+        en: {
+          pergunta: "What is Serverless VPC Access for?",
+          resposta: "Allows serverless services (Cloud Run, Cloud Functions, App Engine) to access resources in the VPC (e.g., Cloud SQL, VMs) via private IP.",
+          dica: "Creates a connector that acts as a bridge between the serverless environment and the VPC.",
+          exemplo: "A Cloud Function needs to access Cloud SQL; the admin creates a Serverless VPC Access connector to enable private communication."
+        },
+        gcloud: "gcloud compute networks vpc-access connectors create my-connector --region=us-east1 --network=my-vpc --range=10.8.0.0/28"
+      },
+      {
+        id: 20,
+        module: "Load Balancer - Network Tiers",
+        pt: {
+          pergunta: "Como a escolha do Network Tier afeta o load balancer?",
+          resposta: "Premium Tier: tráfego via rede global Google, menor latência, maior custo. Standard Tier: tráfego via internet pública para algumas regiões.",
+          dica: "Para serviços globais, use Premium Tier; para regionais, Standard pode ser suficiente.",
+          exemplo: "Uma empresa com usuários globais usa Premium Tier para seu HTTP(S) LB, garantindo performance consistente. Para um serviço regional, usa Standard Tier."
+        },
+        en: {
+          pergunta: "How does Network Tier choice affect the load balancer?",
+          resposta: "Premium Tier: traffic via Google's global network, lower latency, higher cost. Standard Tier: traffic via public internet for some regions.",
+          dica: "For global services, use Premium Tier; for regional, Standard may suffice.",
+          exemplo: "A company with global users uses Premium Tier for its HTTP(S) LB, ensuring consistent performance. For a regional service, uses Standard Tier."
+        },
+        gcloud: "gcloud compute forwarding-rules create my-lb --region=us-east1 --network-tier=STANDARD --ports=80 --target-pool=my-pool"
+      }
+    ];
+
+    // ----- Estado -----
+    let currentIndex = 0;
+    let currentLang = 'pt';
+    const total = flashcards.length;
+    let answerVisible = false;
+    let score = 0;
+    let answeredCards = new Array(total).fill(false);
+
+    // DOM elements
+    const questionEl = document.getElementById('questionText');
+    const answerEl = document.getElementById('answerText');
+    const extraContent = document.getElementById('extraContent');
+    const gcloudTipEl = document.getElementById('gcloudTip');
+    const extraNoteEl = document.getElementById('extraNote');
+    const counterEl = document.getElementById('counter');
+    const progressFill = document.getElementById('progressFill');
+    const showAnswerBtn = document.getElementById('showAnswerBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const langPt = document.getElementById('langPt');
+    const langEn = document.getElementById('langEn');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const totalCardsSpan = document.getElementById('totalCards');
+    const scoreSection = document.getElementById('scoreSection');
+    const finalScoreSpan = document.getElementById('finalScore');
+    const finalTotalSpan = document.getElementById('finalTotal');
+    const studyTipsList = document.getElementById('studyTipsList');
+    const resetScoreBtn = document.getElementById('resetScoreBtn');
+
+    totalCardsSpan.textContent = total;
+    finalTotalSpan.textContent = total;
+
+    function updateScoreAndTips() {
+      let correctCount = 0;
+      for (let i = 0; i < total; i++) {
+        if (answeredCards[i]) correctCount++;
+      }
+      score = correctCount;
+      scoreDisplay.textContent = score;
+
+      const allAnswered = answeredCards.every(v => v === true);
+      if (allAnswered) {
+        scoreSection.classList.add('visible');
+        finalScoreSpan.textContent = score;
+
+        const wrongModules = [];
+        for (let i = 0; i < total; i++) {
+          if (!answeredCards[i]) {
+            const moduleName = flashcards[i].module;
+            if (!wrongModules.includes(moduleName)) {
+              wrongModules.push(moduleName);
+            }
+          }
+        }
+
+        if (wrongModules.length === 0) {
+          studyTipsList.innerHTML = `<li>🎉 Parabéns! Você acertou todas as questões sobre DNS, LB, Private Access e IP!</li>
+                                     <li>🔧 Pratique os comandos gcloud no Cloud Shell para fixar.</li>
+                                     <li>📌 Revise os tipos de load balancer e quando usar cada um.</li>`;
+        } else {
+          let tipsHtml = '';
+          wrongModules.forEach(mod => {
+            tipsHtml += `<li><strong>${mod}</strong> — Reveja os conceitos e pratique os comandos relacionados.</li>`;
+          });
+          tipsHtml += `<li>💡 Foque nos módulos acima e refaça os flashcards correspondentes.</li>`;
+          studyTipsList.innerHTML = tipsHtml;
+        }
+      } else {
+        scoreSection.classList.remove('visible');
+      }
+    }
+
+    function markAsCorrect() {
+      if (!answeredCards[currentIndex]) {
+        answeredCards[currentIndex] = true;
+        updateScoreAndTips();
+      }
+    }
+
+    function renderCard() {
+      const card = flashcards[currentIndex];
+      const langData = card[currentLang];
+      if (!langData) return;
+
+      questionEl.textContent = langData.pergunta;
+      answerEl.textContent = langData.resposta;
+      answerEl.style.display = answerVisible ? 'block' : 'none';
+
+      let tipHtml = `<div class="card-tip">💡 ${langData.dica}</div>`;
+      let exemploHtml = `<div class="real-world-example"><strong>📌 Exemplo real:</strong> ${langData.exemplo}</div>`;
+      extraContent.innerHTML = tipHtml + exemploHtml;
+
+      gcloudTipEl.innerHTML = `<code>${card.gcloud}</code> — comando prático para este tópico.`;
+
+      counterEl.textContent = `${currentIndex+1} / ${total}`;
+      progressFill.style.width = `${((currentIndex+1)/total)*100}%`;
+
+      extraNoteEl.innerHTML = `📋 <strong>Dica para quem não tem experiência com outras nuvens:</strong> No GCP, o Cloud DNS pode ser público ou privado. Use zonas privadas para resolver nomes internos (ex: databases.internal) sem expor à internet.`;
+
+      updateScoreAndTips();
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      if (lang === 'pt') {
+        langPt.classList.add('active');
+        langEn.classList.remove('active');
+      } else {
+        langEn.classList.add('active');
+        langPt.classList.remove('active');
+      }
+      answerVisible = false;
+      renderCard();
+    }
+
+    function showAnswer() {
+      answerVisible = !answerVisible;
+      renderCard();
+      if (answerVisible) {
+        markAsCorrect();
+      }
+    }
+
+    function nextCard() {
+      if (currentIndex < total - 1) {
+        currentIndex++;
+        answerVisible = false;
+        renderCard();
+      }
+    }
+
+    function prevCard() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        answerVisible = false;
+        renderCard();
+      }
+    }
+
+    function resetScore() {
+      answeredCards = new Array(total).fill(false);
+      score = 0;
+      scoreSection.classList.remove('visible');
+      updateScoreAndTips();
+      renderCard();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') nextCard();
+      else if (e.key === 'ArrowLeft') prevCard();
+      else if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        showAnswer();
+      }
+    });
+
+    renderCard();
+    updateScoreAndTips();
+
+    showAnswerBtn.addEventListener('click', showAnswer);
+    nextBtn.addEventListener('click', nextCard);
+    prevBtn.addEventListener('click', prevCard);
+    langPt.addEventListener('click', () => setLanguage('pt'));
+    langEn.addEventListener('click', () => setLanguage('en'));
+    resetScoreBtn.addEventListener('click', resetScore);
+
+    console.log('ACE Flashcards - Capítulo 15: DNS, LB, Private Access & IP');
+  })();
+</script>
+</body>
+</html>
